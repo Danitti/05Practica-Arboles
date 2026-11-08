@@ -162,20 +162,22 @@ class ArbolExpresion:
     def infija(self):
         # Coste: O(n)      (3 + 4) * 2  ->  "((3 + 4) * 2)"
         # Cada operacion entre parentesis; una hoja sola, sin ellos: "7"
-        cadena_resultado = "("
+        if (self.raiz is None):
+            return ""
         
-        self._infija(self.raiz, cadena_resultado)    
-        cadena_resultado = cadena_resultado + ")"
-        return cadena_resultado
+        
+        cadena_auxiliar = self._infija(self.raiz)    
+        return cadena_auxiliar
     
-    def _infija(self, nodo: Nodo, cadena_resultado):
+    def _infija(self, nodo: Nodo):
         if nodo is None:
             return
         
         if nodo.es_hoja():
-            return nodo.valor
+            return f"{nodo.valor}"
         
         return f"({self._infija(nodo.izquierdo)} {nodo.valor} {self._infija(nodo.derecho)})"
+        
 
     # --- Ejercicio 4: metricas ----------------------------------------------
     def num_nodos(self):
@@ -191,27 +193,64 @@ class ArbolExpresion:
         return 1 + i + d
 
     def altura(self):
-        # Coste: O(?)      vacio -> -1, una hoja -> 0
-        # TODO
-        raise NotImplementedError
+        # Coste: O(n)      vacio -> -1, una hoja -> 0
+        if (self.raiz is None):
+            return -1
+        contador_maximo = 0
+        contador_auxiliar = 0
+        return self._altura(self.raiz, contador_maximo, contador_auxiliar)
+    
+    def _altura(self, nodo: Nodo, contador_maximo, contador_auxiliar):
+        if nodo != self.raiz:
+            contador_auxiliar += 1
+        
+        if (contador_auxiliar > contador_maximo):
+            contador_maximo = contador_auxiliar
+            
+        if nodo.izquierdo is None and nodo.derecho is None:
+            contador_auxiliar -= 1
+            return contador_maximo
+
+        
+        contador_maximo = self._altura(nodo.izquierdo, contador_maximo, contador_auxiliar)
+        contador_maximo = self._altura(nodo.derecho, contador_maximo, contador_auxiliar)
+        
+        return contador_maximo
 
     def num_hojas(self):
-        # Coste: O(?)
-        # TODO
-        raise NotImplementedError
+        # Coste: O(n)
+        if (self.raiz is None):
+            return 0
+        return self.num_internos() + 1
 
     def num_internos(self):
-        # Coste: O(?)
-        # TODO
-        raise NotImplementedError
+        # Coste: O(n)
+        if (self.raiz is None):
+            return 0
+        
+        contador = 0
+        
+        return self._num_internos(self.raiz, contador)
+    
+    def _num_internos(self, n: Nodo, contador):
+        if (n.izquierdo is not None and n.derecho is not None):
+            contador +=1
+            contador = self._num_internos(n.izquierdo, contador)
+            contador = self._num_internos(n.derecho, contador)
+        
+        return contador
+        
+        
     
     # --- Ampliacion (opcional) ----------------------------------------------
     def infija_minima(self):
         # Coste: O(?)      (3 + 4) * 2  ->  "(3 + 4) * 2"
         #                  3 + (4 * 2)  ->  "3 + 4 * 2"
         #                  8 - (4 - 1)  ->  "8 - (4 - 1)"
-        # TODO
-        raise NotImplementedError
+        cadena_resultado = self.infija()
+        if len(cadena_resultado) <= 1:
+            return cadena_resultado
+        return cadena_resultado[1:-1]
 
     def por_niveles(self):
         # Coste: O(?)      (3 + 4) * 2  ->  "* + 2 3 4"   (nivel a nivel)
