@@ -79,17 +79,18 @@ class ArbolExpresion:
                 nodo_nuevo = Nodo(elemento, None, None)
                 lista_elementos_nodos.append(nodo_nuevo)
             elif elemento in "+-*/":
-                if len(lista_elementos_nodos) > 2:
-                    raise ValueError("Hay números de más")
-                if (len(lista_elementos_nodos) < 2):
-                    raise ValueError("Hay operadores seguidos")
-                nodo_nuevo = Nodo(elemento, lista_elementos_nodos[0], lista_elementos_nodos[1])
-                lista_elementos_nodos = [nodo_nuevo]
+                if len(lista_elementos_nodos) < 2:
+                    raise ValueError("Faltan operandos")
+                elemento_derecho = lista_elementos_nodos.pop()
+                elemento_izquierdo = lista_elementos_nodos.pop()
+                
+                nodo_nuevo = Nodo(elemento, elemento_izquierdo, elemento_derecho)
+                lista_elementos_nodos.append(nodo_nuevo)
             else:
                 raise ValueError("Hay operandos que no son números ni operadores")
         
-        if (len(lista_elementos_nodos) > 1):
-            raise("Sobran operandos")
+        if (len(lista_elementos_nodos) != 1):
+            raise ValueError("Sobran operandos")
         return lista_elementos_nodos[0]
         
         
@@ -196,11 +197,18 @@ class ArbolExpresion:
         # Coste: O(n)      vacio -> -1, una hoja -> 0
         if (self.raiz is None):
             return -1
-        contador_maximo = 0
-        contador_auxiliar = 0
-        return self._altura(self.raiz, contador_maximo, contador_auxiliar)
+        #contador_maximo = 0
+        #contador_auxiliar = 0
+        #return self._altura_2(self.raiz, contador_maximo, contador_auxiliar)
+        return self._altura(self.raiz)
     
-    def _altura(self, nodo: Nodo, contador_maximo, contador_auxiliar):
+    def _altura(self, nodo:Nodo|None):
+        if nodo is None:
+            return -1
+        
+        return 1 + max(self._altura(nodo.izquierdo), self._altura(nodo.derecho))
+    
+    def _altura_2(self, nodo: Nodo, contador_maximo, contador_auxiliar):
         if nodo != self.raiz:
             contador_auxiliar += 1
         
@@ -247,10 +255,43 @@ class ArbolExpresion:
         # Coste: O(?)      (3 + 4) * 2  ->  "(3 + 4) * 2"
         #                  3 + (4 * 2)  ->  "3 + 4 * 2"
         #                  8 - (4 - 1)  ->  "8 - (4 - 1)"
-        cadena_resultado = self.infija()
-        if len(cadena_resultado) <= 1:
-            return cadena_resultado
-        return cadena_resultado[1:-1]
+        
+        nodo_actual = self.raiz
+        
+        cadena_resultado = ""
+        self._infija_minima(nodo_actual, cadena_resultado)
+
+        return cadena_resultado
+    
+    def _infija_minima(self, nodo: Nodo, cadena_resultado):
+        if nodo.valor.isdigit():
+            return nodo.valor
+        
+        if nodo.valor == "+":
+            if nodo.izquierdo.valor in "+-":
+                cadena_resultado = cadena_resultado + f"{self._infija_minima(nodo.izquierdo)}{nodo.valor}"
+            elif nodo.izquierdo.valor in "x/":
+                cadena_resultado = cadena_resultado + f"({self._infija_minima(nodo.izquierdo)}){nodo.valor}"
+            
+            if nodo.derecho.valor in "+-":
+                cadena_resultado = f"{self._infija_minima(nodo.izquierdo)}{nodo.valor}" + cadena_resultado
+            elif nodo.izquierdo.valor in "x/":
+                cadena_resultado =  f"({self._infija_minima(nodo.izquierdo)}){nodo.valor}" + cadena_resultado
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+        
 
     def por_niveles(self):
         # Coste: O(?)      (3 + 4) * 2  ->  "* + 2 3 4"   (nivel a nivel)
