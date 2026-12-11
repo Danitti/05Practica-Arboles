@@ -22,6 +22,9 @@ class ArbolExpresion:
 
     def infija(self):
         # TODO: inorden.  (3 + 4) * 2  ->  "((3 + 4) * 2)"
+        # Referencia de la práctica: tiempo y memoria adicional O(n), incluida salida (no corresponde con esta implementación).
+        # n = número de nodos del árbol. Los números tienen como máximo 9 cifras según el enunciado.
+        # Coste del recorrido con construcción lineal de salida; el cuerpo sigue sin implementar.
         return ""
 
 
